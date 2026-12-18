@@ -5,8 +5,6 @@
   // /etc/opencode/opencode.env (loopback on rocket) the same way as on the Mac.
   "$schema": "https://opencode.ai/config.json",
   "autoupdate": true,
-  "instructions": [
-    "GUIDELINES.md"],
   "references": {
     "vault": {
       "path": "~/.vault/",
@@ -36,8 +34,12 @@
       // Vikunja v2 built-in MCP (27 task/project/label tools), container
       // vikunja-vikunja-1 on rocket, edge vikunja.hjkl.app — see ~/.vault/vikunja.md.
       // Write-capable token, repo is PUBLIC so no literal here: value lives in
-      // /etc/opencode/opencode.env (VIKUNJA_MCP_TOKEN, loaded at service start —
-      // after editing that file, restart the service) + Bitwarden.
+      // /etc/opencode/opencode.env on rocket (VIKUNJA_MCP_TOKEN, loaded at
+      // service start — after editing that file, restart the service), in
+      // ~/.zshenv + launchctl setenv on the Mac (set 2026-11-26 — the token
+      // was never installed on the Mac and MCP 401'd; after changing it there,
+      // `opencode service stop && opencode service start` — NOT restart,
+      // which re-execs keeping the old env), + Bitwarden.
       "type": "remote",
       "url": "https://vikunja.hjkl.app/api/v2/mcp",
       "enabled": true,
@@ -45,6 +47,21 @@
       "timeout": 60000,
       "headers": {
         "Authorization": "Bearer {env:VIKUNJA_MCP_TOKEN}"
+      }
+    },
+    "paperless": {
+      // paperless-ngx MCP via npm `mcp-paperless-ngx` (tobee89, built for 3.x/API v10,
+      // 85 tools default) — stdio npx on this Mac, talks to paperless on radeon over
+      // the tailnet-only paperless.hjkl.app. See ~/.vault/paperless-radeon.md "MCP".
+      // Token = kpeek's DRF API token (DRF tokens are one-per-user — this IS the token
+      // the vault note's drf_create_token command prints). Set via ~/.zshenv export +
+      // launchctl setenv like VIKUNJA_MCP_TOKEN; also in Bitwarden. Restart opencode
+      // to load. Connectivity test: npx -y mcp-paperless-ngx --check (env below).
+      "type": "local",
+      "command": ["npx", "-y", "mcp-paperless-ngx"],
+      "environment": {
+        "PAPERLESS_URL": "https://paperless.hjkl.app",
+        "PAPERLESS_TOKEN": "{env:PAPERLESS_MCP_TOKEN}"
       }
     },
     "servers": {
@@ -77,6 +94,13 @@
           "mcp"
         ],
         "disabled": false
+      },
+      "agent-desktop": {
+        "type": "local",
+        "command": [
+          "agent-desktop",
+          "mcp"
+        ]
       }
     }
   },
