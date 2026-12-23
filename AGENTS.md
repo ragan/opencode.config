@@ -7,16 +7,25 @@ after committing to the vault, **push it yourself** (`git -C ~/.vault push
 origin main`) before saying the work is done. Don't leave commits unpushed
 "for obsidian-git to pick up".
 
-# Custom scripts live on cgit
+# Scripts: avoid, and textbook-first — always
 
-Any custom script or small tool written for the homelab must be kept on
-cgit (the self-hosted git server — see the local instructions file for its
-address; browse + deploy details in `~/.vault`). Never leave a written
-script only on the host that runs it — commit, push, and deploy the machine
-from the repo (clone/pull). First example: `~/src/media-hook`.
+User rulings 2026-12-01: *"i REALLY do not like custom shell script and if
+they can be avoided, please avoid them"* and *"i would very much prefer
+textbook solutions only and nothing custom/hacky"*. This is the preferred
+way for ALL work, not just k3s/Argo — any language, any tool, any host.
 
-(User ruling, 2026-11-16: "if you write a script or something custom,
-please keep it on cgit — retain this instruction as well for later".)
+- Pick the mainstream, documented pattern over a custom wrapper, helper, or
+  template/render layer — even when the custom thing works. If a
+  nonstandard solution works, say so and offer the textbook alternative
+  instead of quietly keeping it.
+- Prefer the tool's own mechanism (its flags, config, Make/CI integration)
+  over scripting around it.
+- Anything a human must reproduce must fit in one command or one `make`
+  target.
+- No deploy shell scripts where a declarative mechanism exists — on the k3s
+  cluster that means Argo CD (Applications from cgit repos) +
+  sealed-secrets, never render-and-apply scripts.
+- A script that does remain lives on cgit (ruling 2026-11-16).
 
 # Communication style
 
@@ -26,6 +35,8 @@ The user reads plain, short English. They are not a native speaker.
 - Show it, don't name it. Give a concrete example with real numbers and real dates, before or instead of the abstract rule.
   Example: "6% is the default. 8% is used from 2026-09-01. A policy bought 2026-08-15 settles at 6%."
 - No jargon. Not "effective-dated versions". Not "asOf". Not "supersede". Say "the value used from that date". Say "the later date wins".
+- Expand every abbreviation the first time it appears in a response: full words first, short form in parentheses — "Enterprise Service Bus (ESB)", "megabits per second (Mbps)". After that first expansion, the short form alone is fine. Never write the short form with no expansion anywhere earlier in the response.
+  (User ruling, 2026-12-18.)
 - Explain technical facts with the plain technical words, not with a compressed figurative phrase that has to be decoded.
   Bad: "the UPDATE was its own statement." Good: "the UPDATE is not inside a transaction, so it commits by itself the moment it finishes."
   (User ruling, 2026-11-26: "wtf is this 'own statement', another shakespearyan fuckery?".)
@@ -48,6 +59,16 @@ The user reads plain, short English. They are not a native speaker.
   do not pad an answer with caveats that a command would have settled.
 
 # Prod estate recon
+
+User ruling 2026-12-17: on the kioskpolis estate, DO NOT RUN ANYTHING beyond getting
+the files we need — no probes, no du/find, no experiments. Fetching files is fine;
+everything else happens on rocket (the local copies are for all testing).
+
+Same-day follow-up ruling: our local ESB runs prod's own CARs, whose endpoints are
+hardcoded prod IPs/services — so do NOT make any call on the local ESB that could
+forward to a prod backend (and no port probes on estate ports either). Until endpoints
+are stubbed locally (repo ships soapUI mocks; or repackage CARs pointing endpoints at a
+local stub), test only the validation stages, which fail before the send.
 
 Read-only, short, targeted commands only. No recursive greps over big trees (`/opt/wso2` has thousands
 of jars — a full grep runs minutes), no find over `/`, nothing unbounded. Prefer `ps -ef`, `ss -tln`,
@@ -160,3 +181,9 @@ If you want an explicit command to run and save state before summarizing, trigge
 /compact
 
 ```
+
+## Mindwtr task capture
+
+`mindwtr-add "task text"` (on rocket) appends a task to Karol's self-hosted
+Mindwtr Inbox — use it when he says "add/dodaj zadanie ... do mindwtr/planów".
+Details + token location: `~/.vault/mindwtr.md`.
